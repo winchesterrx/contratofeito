@@ -1,5 +1,7 @@
-import React from 'react'
-import { Star } from 'lucide-react'
+'use client'
+
+import React, { useState, useEffect } from 'react'
+import { Star, ChevronLeft, ChevronRight, Quote } from 'lucide-react'
 
 const MOCK_REVIEWS = [
   {
@@ -23,13 +25,37 @@ const MOCK_REVIEWS = [
 ]
 
 export default function Testimonials() {
+  const [currentIndex, setCurrentIndex] = useState(0)
+  const [isAnimating, setIsAnimating] = useState(false)
+
+  const nextReview = () => {
+    if (isAnimating) return
+    setIsAnimating(true)
+    setCurrentIndex((prev) => (prev + 1) % MOCK_REVIEWS.length)
+    setTimeout(() => setIsAnimating(false), 500)
+  }
+
+  const prevReview = () => {
+    if (isAnimating) return
+    setIsAnimating(true)
+    setCurrentIndex((prev) => (prev - 1 + MOCK_REVIEWS.length) % MOCK_REVIEWS.length)
+    setTimeout(() => setIsAnimating(false), 500)
+  }
+
+  useEffect(() => {
+    const timer = setInterval(nextReview, 6000)
+    return () => clearInterval(timer)
+  }, [])
+
   return (
-    <section id="avaliacoes" className="py-24 bg-dark-900 relative overflow-hidden">
+    <section id="avaliacoes" className="py-24 bg-dark-900 relative overflow-hidden flex items-center justify-center min-h-[600px]">
       
-      {/* Decorative background */}
-      <div className="absolute top-0 left-0 w-full h-full overflow-hidden z-0">
-        <div className="absolute -top-1/2 -right-1/4 w-[1000px] h-[1000px] rounded-full bg-brand-900/10 blur-3xl"></div>
-        <div className="absolute -bottom-1/2 -left-1/4 w-[800px] h-[800px] rounded-full bg-dark-800/40 blur-3xl"></div>
+      {/* Premium Abstract Background */}
+      <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
+        <div className="absolute top-0 left-1/4 w-[500px] h-[500px] bg-brand-600/10 rounded-full mix-blend-screen filter blur-[100px] animate-pulse"></div>
+        <div className="absolute bottom-0 right-1/4 w-[600px] h-[600px] bg-gold-500/5 rounded-full mix-blend-screen filter blur-[120px]"></div>
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full h-px bg-gradient-to-r from-transparent via-dark-700 to-transparent opacity-20"></div>
+        <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full h-px bg-gradient-to-r from-transparent via-dark-700 to-transparent opacity-10"></div>
       </div>
 
       <div className="container mx-auto px-4 md:px-8 relative z-10">
@@ -39,39 +65,79 @@ export default function Testimonials() {
           <h3 className="text-3xl md:text-5xl font-extrabold text-white leading-tight uppercase tracking-tight">O que dizem sobre nós</h3>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          {MOCK_REVIEWS.map((review) => (
-            <div key={review.id} className="bg-dark-800/50 backdrop-blur-lg border border-dark-700 rounded-xl p-8 relative hover:bg-dark-800 transition-colors group shadow-lg">
-              <div className="text-brand-600 opacity-20 absolute top-6 right-6 font-serif text-8xl leading-none group-hover:text-gold-500 group-hover:opacity-30 transition-colors">"</div>
-              
-              <div className="flex gap-1 mb-6 relative z-10">
-                {[...Array(review.rating)].map((_, i) => (
-                  <Star key={i} size={20} className="fill-gold-500 text-gold-500" />
-                ))}
-              </div>
-              
-              <p className="text-gray-300 text-lg mb-8 relative z-10 leading-relaxed font-light">
-                {review.content}
-              </p>
-              
-              <div className="flex items-center gap-4 relative z-10">
-                <div className="w-12 h-12 rounded-full bg-brand-600 flex items-center justify-center text-white font-bold text-lg">
-                  {review.clientName.charAt(0)}
-                </div>
-                <div>
-                  <h4 className="text-white font-bold">{review.clientName}</h4>
-                  <span className="text-gray-400 text-sm">Cliente</span>
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
+        <div className="relative max-w-4xl mx-auto">
+          {/* Carousel Container */}
+          <div className="relative h-[350px] md:h-[250px] flex items-center justify-center">
+            {MOCK_REVIEWS.map((review, index) => {
+              const isActive = index === currentIndex
+              return (
+                <div 
+                  key={review.id}
+                  className={`absolute w-full transition-all duration-700 ease-in-out
+                    ${isActive ? 'opacity-100 translate-y-0 scale-100 z-20' : 'opacity-0 translate-y-12 scale-95 z-0 pointer-events-none'}
+                  `}
+                >
+                  <div className="bg-dark-800/60 backdrop-blur-xl border border-dark-700/50 rounded-3xl p-8 md:p-12 shadow-2xl relative text-center flex flex-col items-center">
+                    
+                    <Quote className="text-brand-600 opacity-20 absolute top-8 left-8 w-16 h-16" />
+                    <Quote className="text-brand-600 opacity-20 absolute bottom-8 right-8 w-16 h-16 rotate-180" />
 
-        {/* CTA to leave review - just visual for now */}
-        <div className="mt-16 text-center">
-          <button className="px-8 py-4 bg-brand-600 hover:bg-brand-700 text-white rounded-md font-bold uppercase tracking-wider transition-all shadow-md hover:shadow-lg">
-            Deixe sua Avaliação
-          </button>
+                    <div className="flex gap-1 mb-6">
+                      {[...Array(review.rating)].map((_, i) => (
+                        <Star key={i} size={24} className="fill-gold-500 text-gold-500 drop-shadow-md" />
+                      ))}
+                    </div>
+                    
+                    <p className="text-white text-xl md:text-2xl mb-8 leading-relaxed font-light max-w-2xl">
+                      "{review.content}"
+                    </p>
+                    
+                    <div className="flex flex-col items-center gap-2">
+                      <div className="w-14 h-14 rounded-full bg-gradient-to-br from-brand-500 to-brand-700 flex items-center justify-center text-white font-bold text-xl shadow-lg border-2 border-dark-800">
+                        {review.clientName.charAt(0)}
+                      </div>
+                      <div className="text-center">
+                        <h4 className="text-white font-bold text-lg">{review.clientName}</h4>
+                        <span className="text-brand-400 text-sm font-medium tracking-wide uppercase">Cliente Real</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )
+            })}
+          </div>
+
+          {/* Navigation Controls */}
+          <div className="flex items-center justify-center gap-6 mt-12">
+            <button 
+              onClick={prevReview}
+              className="w-12 h-12 rounded-full border border-dark-700 bg-dark-800/50 flex items-center justify-center text-white hover:bg-brand-600 hover:border-brand-600 transition-colors shadow-lg group"
+            >
+              <ChevronLeft className="group-hover:-translate-x-1 transition-transform" />
+            </button>
+            
+            <div className="flex gap-2">
+              {MOCK_REVIEWS.map((_, idx) => (
+                <button 
+                  key={idx}
+                  onClick={() => {
+                    setIsAnimating(true)
+                    setCurrentIndex(idx)
+                    setTimeout(() => setIsAnimating(false), 500)
+                  }}
+                  className={`w-3 h-3 rounded-full transition-all duration-300 ${idx === currentIndex ? 'w-8 bg-brand-600' : 'bg-dark-700 hover:bg-dark-600'}`}
+                  aria-label={`Ir para o depoimento ${idx + 1}`}
+                />
+              ))}
+            </div>
+
+            <button 
+              onClick={nextReview}
+              className="w-12 h-12 rounded-full border border-dark-700 bg-dark-800/50 flex items-center justify-center text-white hover:bg-brand-600 hover:border-brand-600 transition-colors shadow-lg group"
+            >
+              <ChevronRight className="group-hover:translate-x-1 transition-transform" />
+            </button>
+          </div>
         </div>
 
       </div>
